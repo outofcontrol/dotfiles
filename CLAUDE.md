@@ -38,7 +38,7 @@ Setup scripts (only run if the user opts in):
 
 - `setup/brew-defaults.sh` — installs Homebrew and a long list of CLI tools/casks (vim, wget, httpie, gh, sqlmap, awscli, ansible, doctl, atuin, pure prompt, fnm, zsh-vi-mode, orbstack, podman-desktop, iterm2, brave, etc).
 - `setup/macos-defaults.sh` — sets macOS system defaults (computer name and timezone are prompted for, UI/UX prefs, based on Mathias Bynens' / Freek Van der Herten's dotfiles). Also enables Remote Login (SSH) restricted to key auth and the current user, but only if `~/.dotfiles-custom/ssh/authorized_keys` holds at least one public key; those keys are appended to `~/.ssh/authorized_keys` and the sshd restrictions go in `/etc/ssh/sshd_config.d/010-dotfiles.conf`.
-- `setup/misc-defaults.sh` — sets up Podman zsh completions, fetches oh-my-zsh's `git.plugin.zsh` standalone (no full oh-my-zsh framework), installs the iTerm2 profile from `config/iterm/OOC.json` as a dynamic profile, and runs the Lerd installer if `lerd` is missing.
+- `setup/misc-defaults.sh` — sets up Podman zsh completions, fetches oh-my-zsh's `git.plugin.zsh` standalone (no full oh-my-zsh framework), installs the iTerm2 profile from `config/iterm/OOC.json` as a dynamic profile, runs the Lerd installer if `lerd` is missing, and sets Lerd's Node version manager to fnm (`lerd node:manager fnm`, the default is nvm).
 - `setup/sync-from-machine.sh` — the reverse direction. Pulls live state back into the repos: Zed's installed extensions into the `auto_install_extensions` block of `config/zed/settings.json`, the iTerm "OOC" profile into `config/iterm/OOC.json`, and the MCP servers from `~/.claude.json` into `claude/mcp.json`. Run it after changing any of those on the live machine, then review and commit both repos.
 - `setup/lib.sh` — sourced by every setup script. `try <cmd>` runs a step and records it on failure instead of aborting; `check <label> <cmd>` records a missing expected outcome. Both append to `$DOTFILES_FAILURES` (`~/.dotfiles-install-failures.log`), which `installscript` truncates at start and prints with `report_failures` at the end, exiting 1 if anything was recorded. Wrap any new install step in `try` and add a `check` for what it should have produced.
 - `setup/claude-defaults.sh` — registers the user-scoped MCP servers declared in `claude/mcp.json` and, if present, `~/.dotfiles-custom/claude/mcp.json` via `claude mcp add-json`, skipping any that already exist.
@@ -78,6 +78,14 @@ PHP, Composer, Node (via fnm) and databases come from Lerd (installed by `misc-d
 ## Git config
 
 `config/git/config` is symlinked to `~/.config/git/config` and is the canonical gitconfig: user identity, many aliases (`co`, `st`, `lg`, `poh`, etc.), `pull.rebase=false`, `push.autoSetupRemote=true`, `init.defaultBranch=main`. `config/git/ignore` is the global excludesfile equivalent, referenced from this same config.
+
+`core.hooksPath` points at `~/.config/git/hooks` (`config/git/hooks/`), which applies to every repo on the machine. Each hook name there is a symlink to `_run`. `_run` scans for secrets, then runs the repo's own `.git/hooks/<name>` if it is executable, because `core.hooksPath` stops git from looking there itself.
+
+- `pre-commit` runs `git secrets --pre_commit_hook` and `gitleaks git --pre-commit --staged`. `commit-msg` and `prepare-commit-msg` run the matching git-secrets hooks.
+- A scanner that is not installed is skipped with a warning on stderr.
+- The git-secrets patterns live in the `[secrets]` section of `config/git/config`. Write whitespace as `[[:space:]]`, not `\s`. git-secrets scans staged content with `git grep -E`, and Apple's regex library does not treat `\s` as whitespace there.
+- A repo that sets its own `core.hooksPath` (husky does) bypasses the global hooks.
+- To hook a new event, add a symlink to `_run` named after it.
 
 ## Vim
 

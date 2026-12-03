@@ -115,7 +115,7 @@ try brew install opentofu
 
 echo 'Install security and network tools'
 echo '----------------------------------'
-try brew install gitleaks gnupg nmap mtr hcloud
+try brew install gitleaks git-secrets gnupg nmap mtr hcloud
 
 echo 'Install media and document tools'
 echo '--------------------------------'

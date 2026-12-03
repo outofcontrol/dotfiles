@@ -78,8 +78,8 @@ Lerd, MailMate, Zed
 
 ### Command line tools (Homebrew)
 
-ack, ansible, atuin, awscli, curl, doctl, fnm, gh, git, gitleaks, gnupg, httpie,
-jq, mas, mtr, ncdu, nmap, node, opentofu, pkg-config, pure, reuse, rsync, s3cmd,
+ack, ansible, atuin, awscli, curl, doctl, fnm, gh, git, git-secrets, gitleaks, gnupg,
+httpie, jq, mas, mtr, ncdu, nmap, node, opentofu, pkg-config, pure, reuse, rsync, s3cmd,
 sqlmap, tree, uv, vim, wget, yarn, zsh-autosuggestions, zsh-completions,
 zsh-patina, zsh-vi-mode
 

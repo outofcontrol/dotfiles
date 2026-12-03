@@ -25,6 +25,13 @@ if [[ ! -f "$GIT_PLUGIN_FILE" ]]; then
 fi
 check 'git.plugin.zsh downloaded' test -s "$GIT_PLUGIN_FILE"
 
+# core.hooksPath in config/git/config points at ~/.config/git/hooks, which runs
+# git-secrets and gitleaks on every commit (both installed by brew-defaults.sh).
+
+check 'global git hooks linked at ~/.config/git/hooks' test -x "$HOME/.config/git/hooks/pre-commit"
+check 'git-secrets on PATH' command -v git-secrets
+check 'gitleaks on PATH' command -v gitleaks
+
 # Link the Zed CLI. Zed ships it inside the app bundle but only installs it
 # into PATH when asked from the GUI (Zed > Install CLI). ~/.local/bin is on
 # PATH in shell/zshrc.
@@ -64,6 +71,11 @@ if ! command -v lerd >/dev/null 2>&1; then
   try sh -c 'curl -fsSL https://lerd.sh/install.sh | bash'
 fi
 check 'lerd on PATH' command -v lerd
+
+# Lerd drives nvm by default; brew-defaults.sh installs fnm instead.
+if command -v lerd >/dev/null 2>&1; then
+  try lerd node:manager fnm
+fi
 
 # The installer ends with `lerd install`, which appends "# Lerd" PATH and
 # completion blocks to ~/.zshrc, which is a symlink into this repo. shell/zshrc

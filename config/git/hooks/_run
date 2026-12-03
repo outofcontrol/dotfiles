@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+# Global git hook dispatcher, reached through core.hooksPath.
+# Every hook name in this directory is a symlink to this file. It runs the
+# secret scanners for the commit hooks, then the repo's own .git/hooks/<name>,
+# which core.hooksPath would otherwise disable.
+
+# GUI clients (PhpStorm, Zed) start git without the Homebrew PATH.
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+hook="$(basename "$0")"
+
+function scan() {
+  local tool="$1"
+  shift
+
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "git hooks: $tool is not installed, skipping its $hook scan" >&2
+    return 0
+  fi
+
+  "$@"
+}
+
+case "$hook" in
+  pre-commit)
+    scan git-secrets git secrets --pre_commit_hook -- "$@"
+    scan gitleaks gitleaks git --pre-commit --staged --verbose --redact --no-banner --log-level warn
+    ;;
+  commit-msg)
+    scan git-secrets git secrets --commit_msg_hook -- "$@"
+    ;;
+  prepare-commit-msg)
+    scan git-secrets git secrets --prepare_commit_msg_hook -- "$@"
+    ;;
+esac
+
+local_hook="$(git rev-parse --git-common-dir)/hooks/$hook"
+
+if [[ -x "$local_hook" ]]; then
+  exec "$local_hook" "$@"
+fi
