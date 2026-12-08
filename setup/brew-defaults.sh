@@ -92,6 +92,7 @@ try brew install --cask font-fira-code
 echo 'Install ansible'
 echo '---------------'
 try brew install ansible
+try brew install ansible-lint
 
 echo 'Install awscli'
 echo '--------------'
